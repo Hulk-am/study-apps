@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17271f">
+  <title>图推</title>
+  <meta name="description" content="图推互动练习：智能随机、按模块原序、即时解析、上一题回顾、错题重练、收藏和打印。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2317271f'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23f1e7d3' font-family='serif'%3E图%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="练习导航">
+      <a class="brand" href="#" id="brandHome" aria-label="回到全部随机练习">
+        <span class="brand-seal" aria-hidden="true">图</span>
+        <span class="brand-copy">
+          <strong>图推</strong>
+        </span>
+      </a>
+
+      <section class="stats" aria-label="学习统计">
+        <div class="stat">
+          <span>已刷</span>
+          <div><strong id="statSolved">0</strong><small>/100</small></div>
+        </div>
+        <div class="stat">
+          <span>首次正确率</span>
+          <div><strong id="statRate">—</strong></div>
+        </div>
+      </section>
+
+      <nav class="nav-section" aria-label="练习模式">
+        <p class="nav-label">练习模式</p>
+        <button class="nav-item" type="button" data-filter="all">
+          <span><i class="dot" aria-hidden="true"></i>随机练习</span>
+          <em>100</em>
+        </button>
+        <button class="nav-item" type="button" data-filter="wrong">
+          <span><i class="dot" aria-hidden="true"></i>错题重练</span>
+          <em id="wrongCountNav">0</em>
+        </button>
+        <button class="nav-item" type="button" data-filter="favorites">
+          <span><i class="dot" aria-hidden="true"></i>收藏夹</span>
+          <em id="favoriteCountNav">0</em>
+        </button>
+      </nav>
+
+      <nav class="nav-section module-section" aria-label="按模块练习">
+        <p class="nav-label">按模块练习</p>
+        <div id="moduleList"></div>
+      </nav>
+
+      <div class="sidebar-actions">
+        <button class="ghost-btn" id="shuffleBtn" type="button">换一组顺序</button>
+        <button class="text-btn" id="resetBtn" type="button">清空刷题记录</button>
+      </div>
+
+      <p class="key-hint"><kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd> 作答 · <kbd>Enter</kbd> 下一题</p>
+    </aside>
+
+    <main class="main" id="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span><span id="modeLabel">随机练习</span></p>
+          <h1 id="roundTitle">把易错点，练成条件反射。</h1>
+        </div>
+        <div class="round-meta">
+          <span class="shuffled" id="orderHint" title="每次进入都会重新洗牌">已打乱顺序</span>
+          <div class="round-nav">
+            <button class="round-back" id="prevTopBtn" type="button" data-action="prev" disabled>← 上一题</button>
+            <span id="progressText">第 1 / 100 题</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="module-tools" id="moduleTools" hidden></div>
+      <div id="content"></div>
+
+    </main>
+  </div>
+
+  <dialog class="lightbox" id="lightbox" aria-label="图片放大预览">
+    <div class="lightbox-inner">
+      <button class="lightbox-close" id="lightboxClose" type="button" aria-label="关闭预览">×</button>
+      <img id="lightboxImage" src="" alt="">
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </dialog>
+
+  <dialog class="print-dialog" id="printDialog" aria-labelledby="printDialogTitle">
+    <div class="print-dialog-inner">
+      <button class="dialog-close" id="printDialogClose" type="button" aria-label="关闭打印选项">×</button>
+      <p class="dialog-kicker" id="printDialogKicker">错题打印</p>
+      <h2 id="printDialogTitle">选择打印样式</h2>
+      <p class="dialog-desc">当前<span id="printDialogSource">错题本</span>共 <b id="printCount">0</b> 道。建议使用 A4 纸；如不需要网址和日期，请在浏览器打印设置里关闭“页眉和页脚”。</p>
+      <div class="print-options">
+        <button class="print-option" type="button" data-print-mode="redo">
+          <span class="print-option-icon" aria-hidden="true">□</span>
+          <span class="print-option-copy">
+            <strong>空白重做卷</strong>
+            <small>只印题目和作答区，不显示答案与解析，适合盖住答案重新做。</small>
+          </span>
+          <span class="print-option-arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="print-option" type="button" data-print-mode="detail">
+          <span class="print-option-icon" aria-hidden="true">≡</span>
+          <span class="print-option-copy">
+            <strong>解析复习版</strong>
+            <small>印题目、你的答案、正确答案、考点和解析，适合考前回看。</small>
+          </span>
+          <span class="print-option-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+      <button class="text-btn print-cancel" id="printCancel" type="button">取消</button>
+    </div>
+  </dialog>
+
+  <div id="printSheet" class="print-sheet" aria-hidden="true"></div>
+
+  <script src="data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

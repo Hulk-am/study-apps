@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#182334">
+  <title>数量错题本</title>
+  <meta name="description" content="记录和复盘数量关系错题：逐题作答、查看解析、继续补充错题。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23182334'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23f1e7d3' font-family='serif'%3E数%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="错题导航">
+      <a class="brand" href="#" id="brandHome" aria-label="回到错题本">
+        <span class="brand-seal" aria-hidden="true">数</span>
+        <span class="brand-copy">
+          <strong>数量错题本</strong>
+        </span>
+      </a>
+
+      <section class="stats" aria-label="错题统计">
+        <div class="stat"><span>收录</span><strong id="statTotal">0</strong></div>
+        <div class="stat"><span>待复习</span><strong id="statReview">0</strong></div>
+        <div class="stat"><span>已做对</span><strong id="statDone">0</strong></div>
+      </section>
+
+      <div class="side-actions">
+        <button class="add-btn" id="addQuestionBtn" type="button">
+          <span aria-hidden="true">＋</span> 添加错题
+        </button>
+        <button class="side-print-btn" id="printBtn" type="button">
+          打印错题
+        </button>
+      </div>
+
+      <div class="list-head">
+        <p class="side-label">题型目录</p>
+        <span id="listCount">0 道</span>
+      </div>
+      <nav class="nav-section topic-nav" id="questionList" aria-label="题型目录"></nav>
+
+      <div class="list-head knowledge-list-head">
+        <p class="side-label">模块知识点</p>
+        <span id="knowledgeCount">0</span>
+      </div>
+      <nav class="nav-section knowledge-nav" id="knowledgeList" aria-label="模块知识点"></nav>
+
+      <div class="deleted-box" id="deletedBox" hidden>
+        <span>已删除 <strong id="deletedCount">0</strong> 道</span>
+        <button type="button" id="restoreDeletedBtn">恢复</button>
+      </div>
+
+      <p class="side-note">错题记录保存在本机浏览器<br>刷新页面后继续保留</p>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>数量关系 · 错题本</p>
+          <h1>把错题，做成熟题。</h1>
+        </div>
+        <div class="round-meta">
+          <span class="pill" id="currentTopic">—</span>
+          <span id="progressText">第 1 / 1 题</span>
+        </div>
+      </header>
+
+      <div id="content"></div>
+
+    </main>
+  </div>
+
+  <dialog class="question-dialog" id="questionDialog" aria-labelledby="formTitle">
+    <form class="dialog-form" id="questionForm">
+      <button class="dialog-close" id="closeFormBtn" type="button" aria-label="关闭">×</button>
+      <p class="form-kicker" id="formKicker">添加错题</p>
+      <h2 id="formTitle">录入一道数量错题</h2>
+
+      <div class="form-grid two">
+        <label class="field">
+          <span>来源</span>
+          <input id="formSource" type="text" required placeholder="例如：第51期全勤全返">
+        </label>
+        <label class="field">
+          <span>位置</span>
+          <input id="formLocation" type="text" placeholder="例如：第20页第5题">
+        </label>
+      </div>
+
+      <label class="field">
+        <span>所属模块（对应知识点）</span>
+        <select id="formModule"></select>
+      </label>
+
+      <label class="field">
+        <span>对应知识点（解析中显示，可不填）</span>
+        <input id="formKnowledgeRef" type="text" placeholder="例如：比例关系 · 余数">
+      </label>
+
+      <div class="field">
+        <span>题型（可以添加多个）</span>
+        <div class="tag-editor" id="topicEditor">
+          <div class="topic-chips" id="topicChips"></div>
+          <div class="topic-input-row">
+            <input id="formTopicInput" type="text" list="topicSuggestions" placeholder="输入题型后按回车，例如：行程问题">
+            <button class="mini-btn" id="addTopicBtn" type="button">添加</button>
+          </div>
+          <datalist id="topicSuggestions"></datalist>
+        </div>
+      </div>
+
+      <label class="field">
+        <span>题干</span>
+        <textarea id="formStem" rows="4" required placeholder="把题目完整写下来"></textarea>
+      </label>
+
+      <div class="option-fields">
+        <label class="field"><span>A</span><input id="formA" type="text" required placeholder="选项 A"></label>
+        <label class="field"><span>B</span><input id="formB" type="text" required placeholder="选项 B"></label>
+        <label class="field"><span>C</span><input id="formC" type="text" required placeholder="选项 C"></label>
+        <label class="field"><span>D</span><input id="formD" type="text" required placeholder="选项 D"></label>
+      </div>
+
+      <div class="form-grid two">
+        <label class="field">
+          <span>正确答案</span>
+          <select id="formAnswer" required>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>当时错选（可不填）</span>
+          <select id="formWrongAnswer">
+            <option value="">不记录</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>解析</span>
+        <textarea id="formAnalysis" rows="6" placeholder="写清楚关键步骤和式子"></textarea>
+      </label>
+
+      <label class="field">
+        <span>易错提醒</span>
+        <textarea id="formTip" rows="2" placeholder="下次看到什么信号要注意什么"></textarea>
+      </label>
+
+      <div class="form-actions">
+        <button class="primary-btn" id="submitFormBtn" type="submit">保存错题</button>
+        <button class="secondary-btn" id="cancelFormBtn" type="button">取消</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="print-dialog" id="printDialog" aria-labelledby="printDialogTitle">
+    <div class="print-dialog-inner">
+      <button class="dialog-close" id="printDialogClose" type="button" aria-label="关闭打印选项">×</button>
+      <p class="print-kicker">错题打印</p>
+      <h2 id="printDialogTitle">选择打印样式</h2>
+      <p class="dialog-desc">当前错题本共 <b id="printCount">0</b> 道。建议使用 A4 纸；如不需要网址和日期，请在浏览器打印设置里关闭“页眉和页脚”。</p>
+      <div class="print-options">
+        <button class="print-option" type="button" data-print-mode="redo">
+          <span class="print-option-icon" aria-hidden="true">□</span>
+          <span class="print-option-copy">
+            <strong>空白重做卷</strong>
+            <small>只印题目和作答区，不显示答案与解析，适合重新做一遍。</small>
+          </span>
+          <span class="print-option-arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="print-option" type="button" data-print-mode="detail">
+          <span class="print-option-icon" aria-hidden="true">≡</span>
+          <span class="print-option-copy">
+            <strong>解析复习版</strong>
+            <small>印题目、正确答案、考点、解析和易错提醒，适合直接回看。</small>
+          </span>
+          <span class="print-option-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+      <button class="print-cancel" id="printCancel" type="button">取消</button>
+    </div>
+  </dialog>
+
+  <div id="printSheet" class="print-sheet" aria-hidden="true"></div>
+
+  <script src="data.js"></script>
+  <script src="knowledge.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
